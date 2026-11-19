@@ -1,0 +1,18 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# env files hold your API key and webhook secret: only the blank template is committed
+.env*
+!.env.example
+
+# misc
+.DS_Store
+npm-debug.log*
+.vercel
