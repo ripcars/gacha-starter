@@ -11,9 +11,9 @@
 
 import "server-only";
 
-/** The sandbox: real mainnet USDC at 1/100 of the price. Live is https://api.ripcars.io. */
-export const SANDBOX_URL = "https://api-sandbox.ripcars.io";
-export const LIVE_URL = "https://api.ripcars.io";
+/** The sandbox: real mainnet USDC at 1/100 of the price. Live is https://api.ripcars.com. */
+export const SANDBOX_URL = "https://api-sandbox.ripcars.com";
+export const LIVE_URL = "https://api.ripcars.com";
 
 /** How long one call may take. POST /v1/packs/open waits up to ~25 s for the payment to confirm. */
 const TIMEOUT_MS = 60_000;

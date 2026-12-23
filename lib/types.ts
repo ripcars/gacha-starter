@@ -1,5 +1,5 @@
 // The Partner API's answers, as this app reads them. The full schemas are in
-// the API reference (https://api.ripcars.io/v1/openapi.json); these name only
+// the API reference (https://api.ripcars.com/v1/openapi.json); these name only
 // what the pages use, plus a few fields worth knowing exist.
 
 export const TIERS = ["Common", "Uncommon", "Rare", "Epic", "Legendary"] as const;
