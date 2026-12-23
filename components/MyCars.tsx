@@ -7,16 +7,19 @@
 //   POST /api/transactions/submit
 //   POST /api/buyback/confirm  → `settled`, or not yet: ask again every 2 s
 //
+// A bundle is one item here and is sold by its cars (`mintsOf`), each of which
+// counts towards the ten.
+//
 // Confirm with the `signature` the build answered, never with one a wallet
 // reports. A swap that landed is settled by Rip Cars within minutes even if
 // nobody confirms it, so giving up on confirming loses nothing.
 
 import { useEffect, useState } from "react";
 
-import { api, ApiError, messageOf, sleep } from "@/lib/api";
+import { api, ApiError, messageOf, sleep, submitSigned } from "@/lib/api";
 import { tierClass, usd } from "@/lib/format";
 import { signBase64, walletMessage, type SignTransaction } from "@/lib/solana";
-import type { ConfirmResponse, MyCar, SellResponse } from "@/lib/types";
+import { imageOf, mintsOf, type ConfirmResponse, type MyCar, type SellResponse } from "@/lib/types";
 
 /** Cars per swap: the API's limit, a transaction-size fact. */
 const MAX_PER_SALE = 10;
@@ -49,16 +52,19 @@ export function MyCars(props: { wallet: string; sign: SignTransaction | null; ve
   }, [wallet, version]);
 
   const working = sale.phase === "working";
-  const total = (cars ?? []).filter((c) => picked.includes(c.id)).reduce((s, c) => s + (c.buyback ?? 0), 0);
+  const pickedCars = (cars ?? []).filter((c) => picked.includes(c.id));
+  const pickedMints = pickedCars.flatMap(mintsOf);
+  const total = pickedCars.reduce((s, c) => s + (c.buyback ?? 0), 0);
+  const fits = (c: MyCar) => pickedMints.length + mintsOf(c).length <= MAX_PER_SALE;
 
-  function toggle(id: string) {
-    setPicked((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : prev.length < MAX_PER_SALE ? [...prev, id] : prev));
+  function toggle(c: MyCar) {
+    setPicked((prev) => (prev.includes(c.id) ? prev.filter((x) => x !== c.id) : fits(c) ? [...prev, c.id] : prev));
   }
 
   async function sell() {
     const sign = props.sign;
-    if (!sign || picked.length === 0) return;
-    const mints = [...picked];
+    const mints = [...pickedMints];
+    if (!sign || mints.length === 0) return;
     const n = mints.length === 1 ? "1 car" : `${mints.length} cars`;
     try {
       setSale({ phase: "working", message: "Building the sale…" });
@@ -74,7 +80,7 @@ export function MyCars(props: { wallet: string; sign: SignTransaction | null; ve
 
       setSale({ phase: "working", message: "Sending…" });
       try {
-        await api("/api/transactions/submit", { method: "POST", body: { transaction: signed } });
+        await submitSigned(signed);
       } catch (e) {
         // Refused: never sent. No answer: it may have gone out, so confirm anyway.
         if (e instanceof ApiError && e.status >= 400 && e.status < 500) {
@@ -129,12 +135,13 @@ export function MyCars(props: { wallet: string; sign: SignTransaction | null; ve
                     <input
                       type="checkbox"
                       checked={on}
-                      disabled={!sellable || working || (!on && picked.length >= MAX_PER_SALE)}
-                      onChange={() => toggle(c.id)}
+                      disabled={!sellable || working || (!on && !fits(c))}
+                      onChange={() => toggle(c)}
                     />
-                    <div className="thumb">{c.image ? <img src={c.image} alt="" loading="lazy" /> : null}</div>
+                    <div className="thumb">{imageOf(c) ? <img src={imageOf(c)!} alt="" loading="lazy" /> : null}</div>
                     <div className="garage-name">
                       <span>{c.name}</span>
+                      {c.split && <span className="muted small">{c.contents?.map((x) => x.name).join(", ")}</span>}
                       <span className={tierClass(c.rarity)}>{c.rarity}</span>
                     </div>
                     <div className="garage-money">
@@ -149,7 +156,7 @@ export function MyCars(props: { wallet: string; sign: SignTransaction | null; ve
 
           <div className="sellbar">
             <span className="muted">
-              {picked.length ? `${picked.length} picked · about ${usd(total)}` : `Pick up to ${MAX_PER_SALE} cars to sell back for USDC.`}
+              {picked.length ? `${pickedMints.length} ${pickedMints.length === 1 ? "car" : "cars"} picked · about ${usd(total)}` : `Pick up to ${MAX_PER_SALE} cars to sell back for USDC.`}
             </span>
             <button type="button" className="primary" disabled={!props.sign || picked.length === 0 || working} onClick={sell}>
               Sell back

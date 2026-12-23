@@ -49,6 +49,23 @@ export async function api<T>(path: string, init: { method?: "GET" | "POST"; body
 
 export const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+/**
+ * Send a transaction the wallet has signed. SEND_UNKNOWN means Solana gave no
+ * answer: it may be on its way, so the SAME transaction is sent again (it can
+ * only land once). Never build a second payment instead.
+ */
+export async function submitSigned(transaction: string): Promise<void> {
+  for (let i = 0; ; i++) {
+    try {
+      await api("/api/transactions/submit", { method: "POST", body: { transaction } });
+      return;
+    } catch (e) {
+      if (i >= 3 || !(e instanceof ApiError) || e.code !== "SEND_UNKNOWN") throw e;
+      await sleep(1_500);
+    }
+  }
+}
+
 /** The API's details are written in lower case without a full stop ("sold out"): make one a sentence. */
 function sentence(s: string): string {
   const t = s.trim();

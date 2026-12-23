@@ -475,6 +475,12 @@ button.link {
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
 }
 
+.bundle-cars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 .car {
   display: flex;
   flex-direction: column;

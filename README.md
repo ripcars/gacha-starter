@@ -99,6 +99,10 @@ the app submits it, then `POST /v1/buyback/confirm` with the build's
 `signature` until `settled`. A sale that landed is settled by Rip Cars within
 minutes even if nobody confirms it.
 
+A pack can hold a **bundle** of two to four cars. It is one pull and one item
+(`split: true`), but its `id` is not a mint: sell it with the ids in `contents`
+(`mintsOf` in `lib/types.ts`), each of which counts towards the ten.
+
 **Turbo**, when `/v1/machines` says it is on, sells a purchase's Commons back
 for USDC the moment they are drawn instead of delivering them. It is chosen
 once, when the payment is built.
@@ -183,6 +187,17 @@ Any Node 22 host works: `npm ci && npm run build && npm start`.
   run `npm start` (port 3000, or `PORT`). If a proxy sits in front, make sure it
   does not buffer `text/event-stream` (the route sends `X-Accel-Buffering: no`
   for nginx).
+- **Docker:** the `Dockerfile` builds a production image. The key, the URL and
+  the webhook secret are read at run time, so one image serves the sandbox and
+  live:
+
+  ```bash
+  docker build -t my-gacha .
+  docker run -p 3000:3000 -e RIPCARS_API_KEY=rc_test_… -e RIPCARS_WEBHOOK_SECRET=whsec_… my-gacha
+  ```
+
+  `NEXT_PUBLIC_SOLANA_RPC` goes into the browser bundle, so it is a build
+  argument: `docker build --build-arg NEXT_PUBLIC_SOLANA_RPC=https://… .`
 
 Going live: get an `rc_live_…` key, set `RIPCARS_API_URL=https://api.ripcars.io`,
 and redeploy. Prices are then full price.

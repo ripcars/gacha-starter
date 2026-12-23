@@ -51,8 +51,37 @@ export interface BuyResponse {
   turbo: boolean;
 }
 
-/** A car as the open and the purchase describe it. `id` is its mint (the NFT). */
-export interface DrawCar {
+/** One car of a bundle: `id` is its mint. */
+export interface BundleCar {
+  id: string | null;
+  name: string;
+  image?: string | null;
+  series?: string | null;
+  fmv: number | null;
+}
+
+/**
+ * A pack can hold a BUNDLE: two to four cars, delivered together and shown as
+ * one item. `split` says it is one. Its `id` is then the pull's id, NOT a mint,
+ * its `image` is null, and its cars are in `contents`, each its own NFT.
+ */
+export interface MaybeBundle {
+  split?: true;
+  contents?: BundleCar[];
+}
+
+/** The NFTs an item is, which is what POST /v1/buyback takes: a bundle's cars, or the car itself. */
+export function mintsOf(item: { id: string | null } & MaybeBundle): string[] {
+  return (item.split ? (item.contents ?? []).map((c) => c.id) : [item.id]).filter((id): id is string => id !== null);
+}
+
+/** The picture to show for an item: its own, or its bundle's first car's. */
+export function imageOf(item: { image?: string | null } & MaybeBundle): string | null {
+  return item.image ?? item.contents?.find((c) => c.image)?.image ?? null;
+}
+
+/** A car as the open and the purchase describe it. `id` is its mint (the NFT), unless it is a bundle. */
+export interface DrawCar extends MaybeBundle {
   id: string | null;
   name: string;
   /** The pack tier it rolled. */
@@ -101,8 +130,8 @@ export interface PendingResponse {
 }
 
 /** GET /v1/wallets/{wallet}/cars → [] */
-export interface MyCar {
-  /** The mint. */
+export interface MyCar extends MaybeBundle {
+  /** The mint, unless it is a bundle: sell with `mintsOf`. */
   id: string;
   name: string;
   rarity: string;
@@ -149,6 +178,13 @@ export interface SoldBack {
   settledAt: string;
 }
 
+export interface PulledCar {
+  mint: string | null;
+  name: string | null;
+  image: string | null;
+  valueUsdc: number | null;
+}
+
 /** GET /v1/pulls → pulls[]; also a `pack.opened` event's data (without soldBack). */
 export interface Pull {
   drawId: string;
@@ -159,7 +195,9 @@ export interface Pull {
   machine: string | null;
   rarity: string | null;
   roll: number | null;
-  car: { mint: string | null; name: string | null; image: string | null; valueUsdc: number | null };
+  car: PulledCar;
+  /** The cars of a pack that held a bundle (`car.mint` is then null), each sold back on its own. */
+  bundle: { count: number; cars: (PulledCar & { soldBack?: SoldBack | null })[] } | null;
   turbo: { offerUsdc: number | null } | null;
   openedAt: string;
   verifyUrl: string;
@@ -168,7 +206,7 @@ export interface Pull {
 
 /** One event, as the webhook, the stream and GET /v1/events all carry it. */
 export interface PartnerEvent<T = Record<string, unknown>> {
-  /** `pack.opened:<drawId>`, `buyback.settled:<drawId>`: stable, dedupe on it. */
+  /** `pack.opened:<drawId>`, `buyback.settled:<drawId>` (`….<n>` for a bundle's car): stable, dedupe on it. */
   id: string;
   type: "pack.opened" | "buyback.settled" | "webhook.test";
   createdAt: string;
