@@ -13,6 +13,20 @@ import { api, messageOf } from "@/lib/api";
 import { tierClass, time, usd } from "@/lib/format";
 import type { PartnerEvent, Pull, SoldBack } from "@/lib/types";
 
+/** A sell-back onto the pull it belongs to: on the car it names, when the pack held a bundle. */
+function withSale(p: Pull, sale: SoldBack): Pull {
+  if (p.drawId !== sale.drawId) return p;
+  if (!p.bundle) return { ...p, soldBack: sale };
+  return { ...p, bundle: { ...p.bundle, cars: p.bundle.cars.map((c) => (c.mint === sale.mint ? { ...c, soldBack: sale } : c)) } };
+}
+
+function soldLabel(p: Pull): string | null {
+  if (p.turbo) return "turbo sold";
+  if (!p.bundle) return p.soldBack ? "sold back" : null;
+  const sold = p.bundle.cars.filter((c) => c.soldBack).length;
+  return sold === 0 ? null : sold === p.bundle.cars.length ? "sold back" : `${sold} of ${p.bundle.cars.length} sold back`;
+}
+
 const KEEP = 30;
 /** After the stream route answers an error (not a dropped connection), try again this much later. */
 const RECONNECT_MS = 15_000;
@@ -63,7 +77,7 @@ export function RecentPulls({ names }: { names: Record<string, string> }) {
       });
       es.addEventListener("buyback.settled", (m) => {
         const e = parse<SoldBack>((m as MessageEvent<string>).data);
-        if (e) setPulls((prev) => prev.map((p) => (p.drawId === e.data.drawId ? { ...p, soldBack: e.data } : p)));
+        if (e) setPulls((prev) => prev.map((p) => withSale(p, e.data)));
       });
       es.onerror = () => {
         if (off) return;
@@ -108,7 +122,7 @@ export function RecentPulls({ names }: { names: Record<string, string> }) {
             </div>
             <div className="pull-money">
               <span>{usd(p.car.valueUsdc)}</span>
-              {p.turbo ? <span className="muted small">turbo sold</span> : p.soldBack ? <span className="muted small">sold back</span> : null}
+              {soldLabel(p) && <span className="muted small">{soldLabel(p)}</span>}
             </div>
           </li>
         ))}

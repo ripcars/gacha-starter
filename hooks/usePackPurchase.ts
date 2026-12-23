@@ -14,7 +14,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { api, ApiError, messageOf, sleep } from "@/lib/api";
+import { api, ApiError, messageOf, sleep, submitSigned } from "@/lib/api";
 import { usd } from "@/lib/format";
 import { signBase64, walletMessage, type SignTransaction } from "@/lib/solana";
 import type { BuyResponse, DrawCar, DrawResult, Machine, Purchase, SlotStatus } from "@/lib/types";
@@ -195,7 +195,7 @@ export function usePackPurchase(onSettled: () => void) {
 
       patch({ phase: "sending", step: "sending", signBy: null, message: "Sending your payment to Solana…" });
       try {
-        await api("/api/transactions/submit", { method: "POST", body: { transaction: signed } });
+        await submitSigned(signed);
       } catch (e) {
         // A refusal means it was never sent. No answer at all (or a server
         // error) means it may have been: the open below finds out, and answers

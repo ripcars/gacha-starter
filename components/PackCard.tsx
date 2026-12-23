@@ -60,7 +60,7 @@ export function PackCard(props: {
 
       <p className="muted small">
         Sell any car back for {pct(m.buybackPct)} of its value
-        {m.pullsLeft !== null && !why ? ` · about ${m.pullsLeft} pulls left` : ""}
+        {m.pullsLeft !== null && !why ? ` · about ${m.pullsLeft} ${m.pullsLeft === 1 ? "pull" : "pulls"} left` : ""}
       </p>
 
       {why ? (

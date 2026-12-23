@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import type { PurchaseState, RevealSlot, Step } from "@/hooks/usePackPurchase";
 import { tierClass, usd } from "@/lib/format";
+import { imageOf } from "@/lib/types";
 
 import { VerifyLink } from "./VerifyLink";
 
@@ -56,9 +57,18 @@ function CarCard({ slot }: { slot: RevealSlot }) {
   }
   return (
     <article className="car">
-      <div className="car-img">{car.image ? <img src={car.image} alt={car.name} loading="lazy" /> : "No picture"}</div>
+      <div className="car-img">{imageOf(car) ? <img src={imageOf(car)!} alt={car.name} loading="lazy" /> : "No picture"}</div>
       <span className={tierClass(car.rarity)}>{car.rarity}</span>
       <h4>{car.name}</h4>
+      {car.split && (
+        <ul className="bundle-cars muted small">
+          {car.contents?.map((c) => (
+            <li key={c.id}>
+              {c.name} · {usd(c.fmv)}
+            </li>
+          ))}
+        </ul>
+      )}
       {(car.collectorRarity || car.series) && <p className="muted small">{[car.collectorRarity, car.series].filter(Boolean).join(" · ")}</p>}
       <dl>
         <dt>Value</dt>
