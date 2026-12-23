@@ -27,8 +27,8 @@ export default function Home() {
       )}
       {info.mismatch && (
         <p className="notice notice-warn page-notice">
-          Your key is for the other environment: <code>rc_test_…</code> keys work on https://api-sandbox.ripcars.io,{" "}
-          <code>rc_live_…</code> keys on https://api.ripcars.io. Set <code>RIPCARS_API_URL</code> to match.
+          Your key is for the other environment: <code>rc_test_…</code> keys work on https://api-sandbox.ripcars.com,{" "}
+          <code>rc_live_…</code> keys on https://api.ripcars.com. Set <code>RIPCARS_API_URL</code> to match.
         </p>
       )}
 
@@ -36,7 +36,7 @@ export default function Home() {
 
       <footer className="footer">
         Real die-cast cars, vaulted and insured, each one an NFT; every draw provably fair. Built on the{" "}
-        <a href="https://docs.ripcars.io" target="_blank" rel="noreferrer">
+        <a href="https://docs.ripcars.com" target="_blank" rel="noreferrer">
           Rip Cars Partner API
         </a>
         .

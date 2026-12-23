@@ -1,6 +1,6 @@
 # Rip Cars Partner Starter
 
-A small Next.js app that sells [Rip Cars](https://ripcars.io) packs through the
+A small Next.js app that sells [Rip Cars](https://ripcars.com) packs through the
 **Rip Cars Partner API**. Fork it, put your key in, and you have a working shop:
 your users connect their Solana wallet, buy packs with USDC, watch their cars
 come out, sell cars back for USDC, and see your pulls live.
@@ -10,8 +10,8 @@ an NFT to the buyer's wallet; every draw is rolled by a provably fair ECVRF
 anyone can check. Your sales are counted as yours (your code rides in each
 payment's memo), and your fee is a share of them.
 
-- Guides: **https://docs.ripcars.io**
-- API reference: https://api-sandbox.ripcars.io/v1/docs (sandbox) · https://api.ripcars.io/v1/docs (live) — the OpenAPI spec is at `/v1/openapi.json` on either host
+- Guides: **https://docs.ripcars.com**
+- API reference: https://api-sandbox.ripcars.com/v1/docs (sandbox) · https://api.ripcars.com/v1/docs (live) — the OpenAPI spec is at `/v1/openapi.json` on either host
 
 ## Setup (5 minutes)
 
@@ -30,7 +30,7 @@ USDC and **no SOL** — Rip Cars pays every network fee.
 | Variable | |
 |---|---|
 | `RIPCARS_API_KEY` | Your key. Server only. |
-| `RIPCARS_API_URL` | `https://api-sandbox.ripcars.io` (the default) or `https://api.ripcars.io` for a live `rc_live_…` key. |
+| `RIPCARS_API_URL` | `https://api-sandbox.ripcars.com` (the default) or `https://api.ripcars.com` for a live `rc_live_…` key. |
 | `RIPCARS_WEBHOOK_SECRET` | Only if you take webhooks (below). |
 | `NEXT_PUBLIC_SOLANA_RPC` | Optional mainnet RPC for the wallet adapter. Read at build time. |
 
@@ -149,7 +149,7 @@ it) — strip it there if you would rather not publish it.
 
 **The stream.** `GET /v1/pulls/stream` is a Server-Sent Events stream of your
 events: `pack.opened` when any pack you sold is opened (by you, by the buyer on
-ripcars.io, or by Rip Cars' sweep) and `buyback.settled` when a car from one is
+ripcars.com, or by Rip Cars' sweep) and `buyback.settled` when a car from one is
 sold back. It opens with a `ready` event. `app/api/pulls/stream/route.ts`
 opens it with your key and pipes it to the page unchanged; the page's
 `EventSource` reconnects by itself with `Last-Event-ID`, and the API replays
@@ -199,7 +199,7 @@ Any Node 22 host works: `npm ci && npm run build && npm start`.
   `NEXT_PUBLIC_SOLANA_RPC` goes into the browser bundle, so it is a build
   argument: `docker build --build-arg NEXT_PUBLIC_SOLANA_RPC=https://… .`
 
-Going live: get an `rc_live_…` key, set `RIPCARS_API_URL=https://api.ripcars.io`,
+Going live: get an `rc_live_…` key, set `RIPCARS_API_URL=https://api.ripcars.com`,
 and redeploy. Prices are then full price.
 
 ## Project layout
